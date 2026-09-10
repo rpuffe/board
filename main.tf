@@ -67,14 +67,19 @@ locals {
 }
 
 module "app" {
-  source = "git::https://github.com/rpuffe/flightdeck.git//modules/fargate-service?ref=v0.5.0"
+  source = "git::https://github.com/rpuffe/flightdeck.git//modules/fargate-service?ref=v0.10.1"
 
   name             = local.manifest.name
   port             = local.manifest.port
   healthcheck_path = local.manifest.healthcheck
   cpu              = local.manifest.cpu
   memory           = local.manifest.memory
-  env              = local.manifest.env
+  env              = try(local.manifest.env, {})
+  secrets          = try(local.manifest.secrets, [])
+  storage          = try(local.manifest.storage, "")
+  auth             = try(local.manifest.auth, "")
+  alerts           = try(local.manifest.alerts, [])
+  email_from       = try(local.manifest.email.from, "")
 
   image       = var.image
   environment = var.environment
@@ -85,6 +90,7 @@ module "app" {
   alb_security_group_id = data.terraform_remote_state.bootstrap.outputs.alb_security_group_id
   https_listener_arn    = data.terraform_remote_state.bootstrap.outputs.https_listener_arn
   child_zone_name       = data.terraform_remote_state.bootstrap.outputs.child_zone_name
+  alerts_topic_arn      = data.terraform_remote_state.bootstrap.outputs.alerts_topic_arn
 }
 
 output "url" {
